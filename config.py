@@ -61,6 +61,8 @@ if DOCKERIZED:
         "llm_proxy": "http://pytune_llm_proxy:8007",
         "pkce": "http://pytune_pkce:8004",
         "web":       "http://pytune_web:3000",
+        "marketplace": "http://pytune_marketplace:8012",
+       
     }
 else:
     # ➜ fallback : URLs publiques (tests depuis ton Mac, etc.)

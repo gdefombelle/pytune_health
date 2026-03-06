@@ -255,13 +255,12 @@ async function refresh() {
   const d = await r.json();
 
   setGlobal(d.status);
-
-  setInfra('kpi-redis', d.redis.ok);
-  setInfra('kpi-postgres', d.postgres.ok);
-  setInfra('kpi-rabbit', d.rabbitmq.ok);
-  setInfra('kpi-qdrant', d.qdrant.ok);
-  setInfra('kpi-minio', d.minio.ok);
-  setInfraTri('kpi-ollama', d.ollama?.ok ?? null);
+  setInfra('kpi-redis', d.infra.redis.ok);
+  setInfra('kpi-postgres', d.infra.postgres.ok);
+  setInfra('kpi-rabbit', d.infra.rabbitmq.ok);
+  setInfra('kpi-qdrant', d.infra.qdrant.ok);
+  setInfra('kpi-minio', d.infra.minio.ok);
+  setInfraTri('kpi-ollama', d.infra.ollama?.ok ?? null);
   setInfraTri('kpi-email-worker', d.workers.email_worker.ok);
   setInfraTri('kpi-piano-worker', d.workers.piano_worker?.ok ?? null);
 
