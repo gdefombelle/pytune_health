@@ -11,7 +11,6 @@ from checks import (
     check_redis,
     check_postgres,
     check_rabbitmq,
-    check_qdrant,
     check_minio,
     check_http_service,
     check_system,
@@ -25,7 +24,6 @@ from checks_workers import (
 
 from config import (
     SERVICES,
-    QDRANT_URL,
     MINIO_URL,
     OLLAMA_URL,
 )
@@ -46,7 +44,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-STATUS_HTML = Path("templates/status.html").read_text(encoding="utf-8")
+BASE_DIR = Path(__file__).resolve().parent
+STATUS_HTML = (BASE_DIR / "templates" / "status.html").read_text(encoding="utf-8")
 
 HTTP_TIMEOUT = aiohttp.ClientTimeout(total=5)
 
@@ -84,8 +83,16 @@ async def health():
             # --------------------------------------------
             # External services
             # --------------------------------------------
-            qdrant_ok, minio_ok, ollama_ok = await asyncio.gather(
-                check_qdrant(session, QDRANT_URL),
+            # TEMPORARY: EigenVertex is being separated from PyTune.
+            # We keep the card visible in the status UI, but we do not probe it for now.
+            # Result: EigenVertex is displayed as grey/unknown and cannot degrade PyTune health.
+            eigenvertex_ok = {
+                "ok": None,
+                "status": "DISABLED",
+                "reason": "temporarily_disabled_while_decoupling_eigenvertex_from_pytune",
+            }
+
+            minio_ok, ollama_ok = await asyncio.gather(
                 check_minio(session, MINIO_URL),
                 check_ollama(session, OLLAMA_URL),
             )
@@ -141,10 +148,6 @@ async def health():
         status = "degraded"
         reason = "rabbitmq_down"
 
-    elif not qdrant_ok.get("ok"):
-        status = "degraded"
-        reason = "qdrant_down"
-
     elif not minio_ok.get("ok"):
         status = "degraded"
         reason = "minio_down"
@@ -171,7 +174,7 @@ async def health():
             "redis": redis_ok,
             "postgres": postgres_ok,
             "rabbitmq": rabbit_ok,
-            "qdrant": qdrant_ok,
+            "eigenvertex": eigenvertex_ok,
             "minio": minio_ok,
             "ollama": ollama_ok,
         },

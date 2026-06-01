@@ -32,8 +32,17 @@ RABBIT_USER = os.getenv("RABBIT_USER", "admin")
 RABBIT_PASSWORD = os.getenv("RABBIT_PASSWORD", "MyStr0ngP@ss2024!")
 
 
-# ---------- Qdrant ----------
-QDRANT_URL = os.getenv("QDRANT_URL","http://195.201.9.184:6333") 
+# ---------- EigenVertex ----------
+# TEMPORARY: PyTune Health currently runs on the same Docker host/network as EigenVertex.
+# Calling https://api.eigenvertex.com/health from inside the pytune_health container can loop
+# back through the public Nginx/TLS path and hang depending on host/network routing.
+# For now we probe the local Docker service directly.
+# When EigenVertex moves to its own machine, set EIGENVERTEX_URL to the public HTTPS endpoint:
+#   https://api.eigenvertex.com/health
+EIGENVERTEX_URL = os.getenv(
+    "EIGENVERTEX_URL",
+    "http://eigenvertex_backend:8100/health",
+)
 
 # ---------- MinIO ----------
 MINIO_HOST = os.getenv("MINIO_HOST", "minio")

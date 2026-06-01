@@ -1,11 +1,9 @@
 # checks.py
 import aiohttp
 import time
-import socket
 import redis.asyncio as aioredis
 import asyncpg
 import aio_pika
-
 
 from config import (
     REDIS_URL,
@@ -15,6 +13,7 @@ from config import (
     RABBIT_USER,
     RABBIT_PASSWORD,
 )
+
 
 # 🔴 Redis
 async def check_redis():
@@ -69,14 +68,18 @@ async def check_rabbitmq():
             await connection.close()
 
 
-# 🟣 Qdrant
-async def check_qdrant(session: aiohttp.ClientSession, url: str):
+# 🟣 EigenVertex backend
+# Kept for future use. It is not called by main.py while EigenVertex is being decoupled from PyTune.
+async def check_eigenvertex(session: aiohttp.ClientSession, url: str = "https://api.eigenvertex.com/health"):
+    if not url:
+        return {"ok": False, "error": "EIGENVERTEX_HEALTH_URL not configured"}
+
     try:
         start = time.perf_counter()
-        async with session.get(f"{url}/readyz", timeout=2) as res:
+        async with session.get(url, timeout=2) as res:
             rtt = (time.perf_counter() - start) * 1000
             return {
-                "ok": res.status == 200,   # ✅ SEULE CONDITION
+                "ok": res.status == 200,
                 "status": res.status,
                 "rtt": round(rtt, 2),
             }
@@ -100,11 +103,12 @@ async def check_minio(session: aiohttp.ClientSession, url: str):
             }
     except Exception as e:
         return {"ok": False, "error": str(e)}
-    
+
+
 # 🧠 Ollama (optionnel)
 async def check_ollama(session: aiohttp.ClientSession, url: str):
     if not url:
-        return {"ok": False, "error": "OLLAMA_URL not configured"}
+        return {"ok": None, "status": "DISABLED", "reason": "OLLAMA_URL not configured"}
 
     try:
         start = time.perf_counter()
@@ -137,7 +141,9 @@ async def check_http_service(name: str, url: str, session: aiohttp.ClientSession
 
 # 🖥️ System info
 def check_system():
-    import os, socket, psutil
+    import os
+    import socket
+    import psutil
 
     load1, load5, load15 = os.getloadavg()
 

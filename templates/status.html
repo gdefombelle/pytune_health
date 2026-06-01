@@ -53,6 +53,7 @@ body {
 }
 .kpi-ok-bg { background: rgba(0,224,138,.15); }
 .kpi-down-bg { background: rgba(255,107,129,.18); }
+.kpi-disabled-bg { background: rgba(136,146,176,.10); }
 
 .kpi-ok { color: #00e08a; }
 .kpi-down { color: #ff6b81; }
@@ -134,7 +135,7 @@ tr + tr td {
     <div class="kpi">Redis<br><b id="kpi-redis">–</b></div>
     <div class="kpi">Postgres<br><b id="kpi-postgres">–</b></div>
     <div class="kpi">RabbitMQ<br><b id="kpi-rabbit">–</b></div>
-    <div class="kpi">Qdrant<br><b id="kpi-qdrant">–</b></div>
+    <div class="kpi">EigenVertex<br><b id="kpi-eigenvertex">–</b></div>
     <div class="kpi">MinIO<br><b id="kpi-minio">–</b></div>
     <div class="kpi">Ollama<br><b id="kpi-ollama">–</b></div>
   </div>
@@ -213,18 +214,19 @@ function setInfra(id, ok) {
   const card = el.closest('.kpi');
   el.textContent = ok ? 'OK' : 'DOWN';
   el.className = ok ? 'kpi-ok' : 'kpi-down';
-  card.classList.remove('kpi-ok-bg','kpi-down-bg');
+  card.classList.remove('kpi-ok-bg','kpi-down-bg','kpi-disabled-bg');
   card.classList.add(ok ? 'kpi-ok-bg' : 'kpi-down-bg');
 }
 
-function setInfraTri(id, state) {
+function setInfraTri(id, state, disabledLabel = 'UNKNOWN') {
   const el = document.getElementById(id);
   const card = el.closest('.kpi');
 
-  if (state === null) {
-    el.textContent = 'UNKNOWN';
+  if (state === null || state === undefined) {
+    el.textContent = disabledLabel;
     el.className = 'kpi-disabled';
-    card.classList.remove('kpi-ok-bg','kpi-down-bg');
+    card.classList.remove('kpi-ok-bg','kpi-down-bg','kpi-disabled-bg');
+    card.classList.add('kpi-disabled-bg');
     return;
   }
   setInfra(id, state);
@@ -258,7 +260,7 @@ async function refresh() {
   setInfra('kpi-redis', d.infra.redis.ok);
   setInfra('kpi-postgres', d.infra.postgres.ok);
   setInfra('kpi-rabbit', d.infra.rabbitmq.ok);
-  setInfra('kpi-qdrant', d.infra.qdrant.ok);
+  setInfraTri('kpi-eigenvertex', d.infra.eigenvertex?.ok, d.infra.eigenvertex?.status ?? 'DISABLED');
   setInfra('kpi-minio', d.infra.minio.ok);
   setInfraTri('kpi-ollama', d.infra.ollama?.ok ?? null);
   setInfraTri('kpi-email-worker', d.workers.email_worker.ok);

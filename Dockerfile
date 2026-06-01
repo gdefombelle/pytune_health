@@ -25,6 +25,13 @@ COPY . .
 # On dit au code qu'on est dans Docker
 ENV DOCKERIZED=1
 
+# TEMPORARY: while EigenVertex runs on the same host as PyTune,
+# avoid calling the public HTTPS endpoint from inside the container
+# because it can loop back through Nginx/TLS and hang.
+# When EigenVertex moves to its own machine, override this env var with:
+#   EIGENVERTEX_URL=https://api.eigenvertex.com/health
+ENV EIGENVERTEX_URL=http://eigenvertex_backend:8100/health
+
 # Port interne
 EXPOSE 8010
 
