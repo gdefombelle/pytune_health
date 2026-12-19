@@ -14,7 +14,6 @@ from checks import (
     check_minio,
     check_http_service,
     check_system,
-    check_ollama,
 )
 
 from checks_workers import (
@@ -25,7 +24,6 @@ from checks_workers import (
 from config import (
     SERVICES,
     MINIO_URL,
-    OLLAMA_URL,
 )
 
 # ---------------------------------------------------------
@@ -92,10 +90,7 @@ async def health():
                 "reason": "temporarily_disabled_while_decoupling_eigenvertex_from_pytune",
             }
 
-            minio_ok, ollama_ok = await asyncio.gather(
-                check_minio(session, MINIO_URL),
-                check_ollama(session, OLLAMA_URL),
-            )
+            minio_ok = await check_minio(session, MINIO_URL)
 
             # --------------------------------------------
             # Workers (non bloquants)
@@ -152,10 +147,6 @@ async def health():
         status = "degraded"
         reason = "minio_down"
 
-    elif ollama_ok.get("ok") is False:
-        status = "degraded"
-        reason = "ollama_down"
-
     elif email_worker_ok.get("ok") is False:
         status = "degraded"
         reason = "email_worker_down"
@@ -176,7 +167,6 @@ async def health():
             "rabbitmq": rabbit_ok,
             "eigenvertex": eigenvertex_ok,
             "minio": minio_ok,
-            "ollama": ollama_ok,
         },
 
         "services": services,

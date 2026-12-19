@@ -137,7 +137,6 @@ tr + tr td {
     <div class="kpi">RabbitMQ<br><b id="kpi-rabbit">–</b></div>
     <div class="kpi">EigenVertex<br><b id="kpi-eigenvertex">–</b></div>
     <div class="kpi">MinIO<br><b id="kpi-minio">–</b></div>
-    <div class="kpi">Ollama<br><b id="kpi-ollama">–</b></div>
   </div>
 </div>
 
@@ -262,7 +261,6 @@ async function refresh() {
   setInfra('kpi-rabbit', d.infra.rabbitmq.ok);
   setInfraTri('kpi-eigenvertex', d.infra.eigenvertex?.ok, d.infra.eigenvertex?.status ?? 'DISABLED');
   setInfra('kpi-minio', d.infra.minio.ok);
-  setInfraTri('kpi-ollama', d.infra.ollama?.ok ?? null);
   setInfraTri('kpi-email-worker', d.workers.email_worker.ok);
   setInfraTri('kpi-piano-worker', d.workers.piano_worker?.ok ?? null);
 

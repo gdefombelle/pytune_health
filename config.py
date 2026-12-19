@@ -50,9 +50,6 @@ MINIO_PORT = int(os.getenv("MINIO_PORT", "9000"))
 MINIO_URL = os.getenv("MINIO_URL") or f"http://{MINIO_HOST}:{MINIO_PORT}"
 
 
-# --------- OLLAMA ------------
-OLLAMA_URL = os.getenv("OLLAMA_URL")  # pas de default
-
 # ---------- Mode Docker ou pas ----------
 DOCKERIZED = os.getenv("DOCKERIZED", "0") == "1"
 
@@ -74,7 +71,7 @@ if DOCKERIZED:
        
     }
 else:
-    # ➜ fallback : URLs publiques (tests depuis ton Mac, etc.)
+    # Le lanceur local fournit les SERVICE_*_URL de ce workspace.
     SERVICES = {
         "oauth": os.getenv("SERVICE_OAUTH_URL",      "https://oauth.pytune.com"),
         "ai_router": os.getenv("SERVICE_AI_ROUTER_URL", "https://ai-router.pytune.com"),
@@ -85,6 +82,10 @@ else:
         "diagnosis": os.getenv("SERVICE_DIAG_URL",   "https://diagnosis.pytune.com"),
         "storage": os.getenv("SERVICE_STORAGE_URL",  "https://storage.pytune.com"),
         "llm_proxy": os.getenv("SERVICE_LLM_URL",    "https://llm.pytune.com"),
-        "pkce": os.getenv("SERVICE_LLM_URL",    "https://pkce.pytune.com"),
-        "web": os.getenv("SERVICE_WEB_URL",          "https://pytune.com"),
+        "pkce": os.getenv("SERVICE_PKCE_URL",   "https://pkce.pytune.com"),
+        "web": os.getenv("SERVICE_WEB_URL",          "https://studio.pytune.com"),
+        "marketplace": os.getenv("SERVICE_MARKETPLACE_URL", "https://marketplace.pytune.com"),
     }
+
+    if os.getenv("SERVICE_PDF_RENDERER_URL"):
+        SERVICES["pdf_renderer"] = os.environ["SERVICE_PDF_RENDERER_URL"] + "/openapi.json"

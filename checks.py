@@ -105,24 +105,6 @@ async def check_minio(session: aiohttp.ClientSession, url: str):
         return {"ok": False, "error": str(e)}
 
 
-# 🧠 Ollama (optionnel)
-async def check_ollama(session: aiohttp.ClientSession, url: str):
-    if not url:
-        return {"ok": None, "status": "DISABLED", "reason": "OLLAMA_URL not configured"}
-
-    try:
-        start = time.perf_counter()
-        async with session.get(f"{url}/api/tags", timeout=2) as res:
-            rtt = (time.perf_counter() - start) * 1000
-            return {
-                "ok": res.status == 200,
-                "status": res.status,
-                "rtt": round(rtt, 2),
-            }
-    except Exception as e:
-        return {"ok": False, "error": str(e)}
-
-
 # 🌐 Microservices HTTP
 async def check_http_service(name: str, url: str, session: aiohttp.ClientSession):
     try:
